@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	
+	<sub-flow name="get-sf-token" doc:id="6ea502e2-3e50-4ef8-a45b-723f23a43705" >
+		<set-payload value="#[&quot;grant_type=client_credentials&amp;client_id=&quot; ++ p('sf.clientId') ++ &quot;&amp;client_secret=&quot; ++ p('sf.clientSecret')]" doc:name="Set Payload" doc:id="cfac2585-4a99-41d0-aba0-25c21955035f" mimeType="application/x-www-form-urlencoded"/>
+		<logger level="INFO" doc:name="Logger" doc:id="b4136fa9-68bd-4b1a-9986-525f4014a40f" message="#['BODY: ' ++ write(payload)]"/>
+		<http:request doc:name="Request To SF" doc:id="6ee3572e-5ba0-4980-b3f4-272695ce5898" config-ref="HTTPS_Request_config" method="POST" path="/services/oauth2/token">
+			<http:headers ><![CDATA[#[output application/java
+---
+{
+	"Content-Type" : "application/x-www-form-urlencoded"
+}]]]></http:headers>
+		</http:request>
+		<logger level="INFO" doc:name="Logger" doc:id="59950b76-9caf-47cd-9a8f-e00509f4d241" message="#['RAW SF RESPONSE: ' ++ write(payload, 'application/json')]"/>
+		<ee:transform doc:name="Transform Message" doc:id="1062d6bb-cd6b-46bd-814d-f3a88d34d72a" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  access_token: payload.access_token,
+  instance_url: payload.instance_url
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		
+		<logger level="INFO" doc:name="Logger" doc:id="e73060f7-5709-4473-a64f-d92455c660ce" message="#['AFTER TRANSFORM: ' ++ write(payload, 'application/json')]"/>
+		<!-- [STUDIO:"Transform Message"]<ee:transform doc:name="Transform Message" doc:id="aabcf016-1323-4373-a94f-11065f181a9d" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+&#45;&#45;-
+payload.records map (record) -> {
+  id: record.Id,
+  name: record.Name
+}&#93;&#93;></ee:set-payload>
+			</ee:message>
+		</ee:transform> [STUDIO] -->
+	
+</sub-flow>
+	
+	</mule>

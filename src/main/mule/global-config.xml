@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<http:request-config name="HTTPS_Request_config" doc:name="HTTP Request config" doc:id="a1f4239d-8bdc-4652-942b-ba0901bc0d9a" >
+		<http:request-connection protocol="HTTPS" host="orgfarm-48cadac65d-dev-ed.develop.my.salesforce.com" port="443" />
+	</http:request-config>
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="f21d7956-3664-4d8f-95fb-0a6b10e0600c" >
+		<http:listener-connection host="0.0.0.0" port="8081" readTimeout="60000" />
+	</http:listener-config>
+	<http:request-config name="HTTPS_Request_To_SF" doc:name="HTTP Request config" doc:id="be5078ea-89c5-48f4-98a7-c9e4d05b30d5" >
+		<http:request-connection protocol="HTTPS" host="orgfarm-48cadac65d-dev-ed.develop.my.salesforce.com" port="443" />
+	</http:request-config>
+	
+	<!-- Load properties file Inside -> src/main/resources -->
+    <configuration-properties file="config.yaml" doc:name="Configuration properties"/>
+</mule>

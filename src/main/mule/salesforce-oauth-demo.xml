@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="salesforce-oauth-demoFlow" doc:id="058407f6-38d9-4ecd-9ce7-5b1a1b715b89" >
+		<http:listener doc:name="Listener" doc:id="c0bf39a7-f773-429e-818b-59024ff26a1a" config-ref="HTTP_Listener_config" path="/api/sf-data"/>
+		<flow-ref doc:name="Flow Reference" doc:id="45a1e689-6899-4e03-99d6-aba190679f14" name="get-sf-token"/>
+		<logger level="INFO" doc:name="Logger" doc:id="3f87388a-4188-4048-86ad-61dad6bcfb8f" message="#['MAIN FLOW PAYLOAD AFTER SUBFLOW: ' ++ write(payload, 'application/json')]"/>
+		<set-variable value="#[payload.access_token]" doc:name="Set Variable" doc:id="59b88e50-d2d6-4237-9735-88f91d9d4315" variableName="sfAccessToken"/>
+		
+		<logger level="INFO" doc:name="Logger" doc:id="83dbb425-ef35-4ea6-ad12-0be2a8de5855" message="#['TOKEN VALUE BEFORE REQUEST: ' ++ (vars.sfAccessToken default 'NULL')]"/>
+		<http:request doc:name="Request" doc:id="1964de0a-d614-4bb1-bc6a-e02be7d82d00" config-ref="HTTPS_Request_To_SF" path="/services/data/v59.0/query">
+			<http:headers><![CDATA[#[output application/java
+---
+{
+	"Authorization" : "Bearer " ++ vars.sfAccessToken
+}]]]></http:headers>
+			<http:query-params><![CDATA[#[output application/java
+---
+{
+	"q" : "SELECT Id, Name, AnnualRevenue, Industry FROM Account LIMIT 10"
+}]]]></http:query-params>
+		</http:request>
+		<ee:transform doc:name="Transform Message" doc:id="25deea13-6008-467e-8482-bcd1ff60a0ab" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload.records map (record) -> {
+  id: record.Id,
+  name: record.Name
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
